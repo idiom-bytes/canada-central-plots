@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telesat Conflict &amp; the Blocked Ethics Study</title>
+<meta name="claude:search" content="An investigation dashboard on a federal satellite contract, a late conflict-of-interest screen, and a parliamentary committee that voted down a study of it. A dark force-directed relationship graph sits beside tabs for risks, a timeline, committee votes, routes around the committee, and cited sources. Similar to an investigative journalism evidence board or accountability tracker.">
+<style>
+/* VOICE: sober evidence board for journalists and parliamentary staff
+   IDEA: a case file — the network on the left, the record on the right
+   PICTURE: force-directed relationship graph of people, money and votes
+   COLOUR and TYPE: GitHub-dark per the investigate skill; system font stack
+   LAYOUT: graph 60% / tabbed record 40%; stacks under 900px */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+:root{--bg:#0d1117;--bg2:#161b22;--bd:#30363d;--tx:#c9d1d9;--dim:#8b949e;--hi:#f0f6fc;
+--blue:#58a6ff;--red:#f85149;--green:#3fb950;--orange:#d18616;--purple:#bc8cff;--pink:#db61a2;--yellow:#d29922;--gray:#6e7681;
+--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color-scheme:dark}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--tx);font-size:14px}
+body{overflow:hidden}
+a{color:var(--blue);text-decoration:none;overflow-wrap:anywhere}a:hover{text-decoration:underline}
+.app{display:flex;flex-direction:column;height:100vh}
+.disc{background:#2d1f05;color:#e3b341;font-size:12px;padding:6px 16px;border-bottom:1px solid #4d3a0f;line-height:1.5}
+.head{background:var(--bg2);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.head h1{font-size:17px;color:var(--hi)}
+.head .sub{font-size:12px;color:var(--dim)}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 18px;width:100%;margin-top:4px}
+.kpi{font-size:12px;color:var(--dim)}.kpi b{color:var(--hi);font-size:15px;margin-right:4px;font-variant-numeric:tabular-nums}
+.main{display:flex;flex:1;overflow:hidden}
+.gp{width:60%;position:relative;border-right:1px solid var(--bd)}
+.gp canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.filters{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.filters button{font:600 12px var(--font);background:rgba(22,27,34,.92);color:var(--dim);border:1px solid var(--bd);border-radius:14px;padding:6px 11px;min-height:32px;cursor:pointer}
+.filters button.on{color:var(--hi);border-color:var(--blue)}
+.filters button:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.legend{position:absolute;left:10px;bottom:10px;background:rgba(22,27,34,.94);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:11px;line-height:1.75;z-index:2;max-width:calc(100% - 20px)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.legend s{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle;text-decoration:none}
+.legend summary{cursor:pointer;color:var(--hi);font-weight:600;min-height:24px}
+.lg{display:grid;grid-template-columns:repeat(2,auto);gap:0 14px}
+.tip{position:absolute;display:none;pointer-events:none;background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font-size:12px;max-width:280px;z-index:3;line-height:1.5}
+.tip b{color:var(--hi)}.tip .w{color:var(--red);margin-top:4px}
+.dp{width:40%;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;overflow-x:auto;background:var(--bg2);border-bottom:1px solid var(--bd);flex-shrink:0}
+.tab{font:600 12px var(--font);padding:12px 13px;color:var(--dim);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--hi);border-bottom-color:var(--blue)}
+.tc{flex:1;overflow-y:auto;padding:16px}
+.pane{display:none}.pane.on{display:block}
+h2{font-size:15px;color:var(--hi);margin-bottom:10px}
+h3{font-size:13px;color:var(--blue);margin:16px 0 8px}
+p,li{font-size:13px;line-height:1.6}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:10px}
+.card .t{font-weight:600;color:var(--hi);font-size:13px;margin-bottom:4px}
+.sev{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:9px;margin-right:6px;vertical-align:1px}
+.critical{background:rgba(248,81,73,.15);color:var(--red)}.high{background:rgba(209,134,22,.18);color:var(--orange)}
+.medium{background:rgba(210,153,34,.15);color:var(--yellow)}.structural{background:rgba(188,140,255,.15);color:var(--purple)}
+.src{font-size:11px;margin-top:6px;color:var(--dim)}
+.tl{list-style:none;border-left:1px solid var(--bd);margin-left:6px}
+.tl li{position:relative;padding:0 0 12px 16px}
+.tl li::before{content:"";position:absolute;left:-5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tl .d{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--dim);font-weight:600}
+.y{color:var(--green)}.n{color:var(--red)}
+.sel{background:var(--bg2);border:1px solid var(--blue);border-radius:8px;padding:12px;margin-bottom:12px;display:none}
+.sel.on{display:block}
+.gap li{color:var(--dim)}
+ul{padding-left:18px}
+@media(max-width:900px){body{overflow:auto}.app{height:auto}.main{flex-direction:column;overflow:visible}.gp{width:100%;height:68vh;border-right:0;border-bottom:1px solid var(--bd)}.dp{width:100%;overflow:visible}.tc{overflow:visible}}
+@media(max-width:600px){.legend{font-size:10px}.lg{grid-template-columns:1fr 1fr}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--bd)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--dim)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="disc"><b>Not legal advice.</b> Public-interest research from public records. No wrongdoing is alleged: the record shows a conflict-of-interest risk that was screened late. Telesat says its CEO never sought favours; the PMO says the Prime Minister took no part in Telesat decisions. Items marked UNVERIFIED are unconfirmed.</div>
+<div class="head">
+<h1>Telesat: a $2.3B sole-sourced contract, a 20-month screening gap, and a committee that voted no twice</h1>
+<span class="sub">Investigation · 9 Dec 2026</span>
+<div class="kpis">
+<span class="kpi"><b>$5.1B</b>federal support since 2019 (4 instruments)</span>
+<span class="kpi"><b>~20 mo</b>in office before a Telesat screen</span>
+<span class="kpi"><b>17</b>lobbying reports naming PMO, Jan–Aug 2026</span>
+<span class="kpi"><b>4–5</b>ETHI votes, Nov 25 &amp; Dec 7</span>
+</div>
+</div>
+<div class="main">
+<div class="gp" id="gp">
+<canvas id="cv" aria-label="Relationship graph"></canvas>
+<div class="filters" id="filters"></div>
+<div class="tip" id="tip"></div>
+<details class="legend" id="lgd" open><summary>Legend</summary><div class="lg">
+<span><i style="background:var(--blue)"></i>Company</span><span><s style="border-color:var(--red)"></s>Revolving door</span>
+<span><i style="background:var(--red)"></i>Lobbyist</span><span><s style="border-color:var(--blue)"></s>Lobbying</span>
+<span><i style="background:var(--green)"></i>Official / MP</span><span><s style="border-color:var(--orange);border-top-style:dashed"></s>Money / contract</span>
+<span><i style="background:var(--orange)"></i>Institution</span><span><s style="border-color:var(--gray);border-top-style:dotted"></s>Corporate / role</span>
+<span><i style="background:var(--purple)"></i>Partner</span><span><s style="border-color:var(--pink)"></s>Personal tie</span>
+<span><i style="background:var(--pink)"></i>Investor / external</span><span><s style="border-color:var(--purple);border-top-style:dashed"></s>Oversight / vote</span>
+</div><div style="margin-top:4px;color:var(--red)">◌ red dashed ring = documented conflict risk</div></details>
+</div>
+<div class="dp">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="tc">
+<div class="sel" id="sel"></div>
+<div class="pane on" id="p-risks"></div>
+<div class="pane" id="p-timeline"></div>
+<div class="pane" id="p-votes"></div>
+<div class="pane" id="p-routes"></div>
+<div class="pane" id="p-sources"></div>
+</div>
+</div>
+</div>
+</div>
+<script>
+{
+const S={
+s1:["CP24/CTV — PM requests Telesat screen (Nov 2026)","https://www.cp24.com/news/canada/2026/11/14/pm-carney-requests-ethics-screen-with-close-friends-company-telesat/","News"],
+s2:["CTV — Conservatives urge ethics probe","https://www.ctvnews.ca/politics/article/conservatives-urge-ethics-commissioner-to-probe-carneys-telesat-connections/","News"],
+s3:["SpaceQ — Carney–Goldberg friendship","https://spaceq.ca/carney-telesat-friendship-ethics-watchdog/","News"],
+s4:["Open Canada — $85M SIF contribution (2019)","https://search.open.canada.ca/grants/record/ic,033-2019-2020-Q1-811230,current","Official"],
+s5:["SatNews — $600M capacity agreement (2020)","https://satnews.com/2020/11/09/telesats-broadband-connectivity-agreement-with-the-canadian-government-is-completed/","News"],
+s8:["PMO — $2.14B Lightspeed loan (Sep 13, 2024)","https://www.pm.gc.ca/en/news/news-releases/2024/09/13/high-speed-internet-across-country-canadas-largest-space-program","Official"],
+s9:["SatNews — loan terms","https://satnews.com/2024/09/16/telesats-2-54-billion-funding-agreements-with-canadian-governments-for-telesat-lightspeed-satellite-constellation/","News"],
+s10:["BNN — Carney leaves Brookfield","https://bnnbloomberg.ca/business/company-news/2025/01/16/carney-leaves-brookfield-for-political-run-flatt-named-chairman","News"],
+s11:["Al Jazeera — Carney sworn in","https://www.aljazeera.com/news/2025/3/14/mark-carney-sworn-in-as-canadas-new-prime-minister-replacing-trudeau","News"],
+s12:["CP24 — Brookfield/Stripe screen (Jul 2025)","https://www.cp24.com/news/canada/2025/07/11/carneys-ethics-filing-reveals-details-of-conflict-of-interest-screen-on-brookfield/","News"],
+s13:["Open Canada — ESCP-P preliminary sole-source (Nov 2025)","https://search.open.canada.ca/contracts/record/dnd-mdn%2CC-2025-2026-Q3-03727","Official"],
+s14:["PSPC — strategic partnership (Dec 2025)","https://www.canada.ca/en/public-services-procurement/news/2025/12/government-of-canada-announces-strategic-partnership-to-strengthen-military-communications-in-the-arctic.html","Official"],
+s15:["CP24 — $2.3B Arctic contract","https://www.cp24.com/news/canada/2026/08/04/ottawa-awards-telesat-23b-arctic-military-satellite-contract/","News"],
+s16:["Defence Investment Agency — award (Aug 4, 2026)","https://www.canada.ca/en/defence-investment-agency/news/2026/08/the-government-of-canada-awards-a-military-communications-contract-to-support-arctic-sovereignty-and-national-security.html","Official"],
+s17:["Open Canada — $2.55B sole-sourced disclosure","https://search.open.canada.ca/contracts/record/dnd-mdn%2CC-2026-2027-Q2-04339","Official"],
+s18:["SatNews — GEO debt standstill","https://satnews.com/2026/11/18/telesat-secures-six-week-debt-standstill-from-geo-lenders-through-jan-18-2027/","News"],
+s19:["SpaceQ — PCO statement","https://spaceq.ca/?p=52673","News"],
+s20:["Telesat — Goldberg bio","https://www.telesat.com/leadership/daniel-s-goldberg","Corporate"],
+s21:["SEC — Telesat FY2021 20-F","https://www.sec.gov/Archives/edgar/data/0001845840/000121390022013383/f20f2021_telesat.htm","Corporate"],
+s22:["CBC — Ian Scott to CRTC","https://www.cbc.ca/news/business/ian-scott-telus-telesat-crtc-1.4210590","News"],
+s23:["CP24 — PMO statement (Nov 3, 2026)","https://www.cp24.com/news/canada/2026/11/03/conservatives-urge-ethics-commissioner-to-probe-carneys-telesat-connections/","News"],
+s24:["SpaceIntelReport — Carney pitches Lightspeed","https://www.spaceintelreport.com/canadas-carney-pitches-telesat-lightspeed-to-the-australian-government-norway-and-uk-are-next-can-he-make-the-sale/","News"],
+s25:["PMO — Commissioner appointment","https://www.pm.gc.ca/en/news/backgrounders/2024/02/29/honourable-konrad-von-finckenstein","Official"],
+s29:["ETHI meeting 55 minutes","https://www.ourcommons.ca/DocumentViewer/en/45-1/ETHI/meeting-55/minutes","Official"],
+s30:["ETHI meeting 61 minutes (Nov 25)","https://www.ourcommons.ca/DocumentViewer/en/45-1/ETHI/meeting-61/minutes","Official"],
+s31:["ETHI meeting 64 minutes (Dec 7)","https://www.ourcommons.ca/DocumentViewer/en/45-1/ETHI/meeting-64/minutes","Official"],
+s32:["ETHI members","https://www.ourcommons.ca/Committees/en/ETHI/Members","Official"],
+s34:["Standing Orders ch. 13 (SO 106(4), 117)","https://www.ourcommons.ca/procedure/standing-orders/chap13-e.html","Official"],
+s35:["Procedure and Practice ch. 20","https://www.ourcommons.ca/procedure/procedure-and-practice-4/ch20-8-e.html","Official"],
+s45:["CP24 — Liberals secure majority","https://www.cp24.com/local/toronto/2026/04/14/a-mandate-to-get-to-work-liberals-secure-majority-with-toronto-byelection-wins/","News"],
+s46:["openparliament — GB9 debate (Apr 27, 2026)","https://openparliament.ca/debates/2026/4/27/?page=16","Official"],
+s50:["Registry of Lobbyists — communications export","https://lobbycanada.gc.ca/media/mqbbmaqk/communications_ocl_cal.zip","Registry"],
+s51:["Registry of Lobbyists — registrations export","https://lobbycanada.gc.ca/media/zwcjycef/registrations_enregistrements_ocl_cal.zip","Registry"],
+s60:["Conflict of Interest Act","https://laws-lois.justice.gc.ca/eng/acts/c-36.65/FullText.html","Official"],
+s61:["Democracy Watch v. Canada (AG), 2026 SCC 28","https://scc-csc.ca/judgments-jugements/cb/2026/41576/","Official"],
+s62:["Democracy Watch — PCO 'smokescreens'","https://democracywatch.ca/federal-cabinet-office-using-unethical-smokescreens/","Advocacy"],
+s63:["Trudeau Report (2017)","https://www.ethicscanada.ca/documents/EN/Investigation/The_Trudeau_Report_e.pdf","Official"],
+s66:["Morneau II Report (2021)","https://publications.gc.ca/collections/collection_2026/ccie-ciec/ET3-25-2021-eng.pdf","Official"],
+s68:["German Basic Law Art. 44","https://www.gesetze-im-internet.de/englisch_gg/englisch_gg.html","Official"],
+p1:["Brassard on X (partisan)","https://x.com/JohnBrassardCPC/status/2123522983134179591","Partisan"],
+p2:["Conservative release via Todayville (partisan)","https://www.todayville.com/liberals-block-telesat-investigation/","Partisan"]
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cite=ids=>ids.map(i=>`<a href="${S[i][1]}" target="_blank" rel="noopener">${esc(S[i][0])}</a>`).join(" · ");
+const COL={co:"#58a6ff",lob:"#f85149",off:"#3fb950",inst:"#d18616",part:"#bc8cff",ext:"#db61a2"};
+const TYPE={co:"Company",lob:"Lobbyist",off:"Official / MP",inst:"Institution",part:"Partner",ext:"Investor / external"};
+const N=[
+{id:"telesat",l:"Telesat",t:"co",r:15,w:1,d:"Satellite operator; Lightspeed LEO constellation. ~$5.1B federal support since 2019.",s:["s21","s16"]},
+{id:"leo",l:"Telesat LEO ULC",t:"co",r:10,w:1,d:"Contracting entity for the ~$2.3B ESCP-P award; disclosure lists $2.55B, sole-sourced.",s:["s17"]},
+{id:"goldberg",l:"Dan Goldberg",t:"lob",r:13,w:1,d:"Telesat CEO since 2006; responsible officer on lobbying registration 781371-14407; filed 410 of 421 reports since 2024. ~20-year friend of the PM.",s:["s20","s50","s1"]},
+{id:"carney",l:"Mark Carney",t:"off",r:15,w:1,d:"Prime Minister since Mar 14, 2025. No screen covering Telesat/Goldberg until Nov 2026. Has promoted Lightspeed abroad.",s:["s1","s12","s24"]},
+{id:"solomon",l:"Evan Solomon",t:"off",r:8,d:"Minister of AI; had a Goldberg/Telesat screen before the PM did.",s:["s1"]},
+{id:"mcguinty",l:"David McGuinty",t:"off",r:8,d:"Minister of National Defence; contacted by Telesat Sep 19, 2025 and Jul 7, 2026.",s:["s50"]},
+{id:"guzman",l:"Doug Guzman",t:"off",r:9,d:"CEO, Defence Investment Agency; contacted by Telesat 5 times, Mar 27 – Jul 27, 2026.",s:["s50"]},
+{id:"hall",l:"Mathew Hall",t:"off",r:9,d:"PMO senior policy / global-affairs advisor; named in 13 Telesat reports Feb–Jul 2026.",s:["s50"]},
+{id:"morrison",l:"David Morrison",t:"off",r:7,d:"PM's senior diplomatic advisor (PCO); contacted May 27, 2026.",s:["s50"]},
+{id:"vonf",l:"K. von Finckenstein",t:"off",r:9,d:"Conflict of Interest and Ethics Commissioner. Decides s.44/s.45 examinations.",s:["s25"]},
+{id:"brassard",l:"John Brassard",t:"off",r:8,d:"ETHI Chair (CPC). Ruled the Dec 7 motion in order.",s:["s31"]},
+{id:"church",l:"Leslie Church",t:"off",r:8,d:"Liberal MP; moved the Dec 7 appeal that overturned the Chair's ruling.",s:["s31"]},
+{id:"jivani",l:"Jamil Jivani",t:"off",r:7,d:"CPC MP; moved the Nov 25 motion; wrote to the Commissioner.",s:["s30","s2"]},
+{id:"pmo",l:"PMO",t:"inst",r:12,d:"Prime Minister's Office. 30 Telesat reports in the Carney era; 17 in Jan–Aug 2026. Not covered by the Access to Information Act.",s:["s50"]},
+{id:"pco",l:"PCO",t:"inst",r:9,d:"Privy Council Office; administers the PM's screen.",s:["s19","s12"]},
+{id:"dia",l:"Defence Investment Agency / PSPC",t:"inst",r:12,d:"Awarded ESCP-P for DND; PSPC is contracting authority. PSPC contacts up 257% per month in Carney era.",s:["s16","s50"]},
+{id:"dnd",l:"DND",t:"inst",r:10,d:"Client department for ESCP-P Arctic military satcom.",s:["s16"]},
+{id:"ised",l:"ISED",t:"inst",r:10,d:"Lender/funder: $85M SIF, $600M capacity, $2.14B loan.",s:["s4","s8"]},
+{id:"ciec",l:"Ethics Commissioner's Office",t:"inst",r:10,d:"Jivani request filed ~Oct 30, 2026; office won't confirm an examination.",s:["s2","s1"]},
+{id:"ethi",l:"ETHI Committee",t:"inst",r:13,w:1,d:"House Ethics Committee: 5 Liberal, 4 CPC (incl. Chair), 1 BQ. Telesat study blocked 4–5 on Nov 25 and Dec 7, 2026.",s:["s30","s31","s32"]},
+{id:"crtc",l:"CRTC",t:"inst",r:8,d:"Telecom regulator.",s:["s22"]},
+{id:"scott",l:"Ian Scott",t:"lob",r:8,d:"Telesat government & regulatory affairs → CRTC Chair (2017–2023).",s:["s22"]},
+{id:"adamson",l:"Mike Adamson",t:"lob",r:8,d:"RCAF Brig.-Gen., Commander 3 Canadian Space Division (to Jul 2024) → Telesat in-house lobbyist, Defense Strategy.",s:["s50"]},
+{id:"keiver",l:"Colin Keiver",t:"lob",r:8,d:"Former senior RCAF/DND (2019–23) → CFN Consultants lobbyist for Telesat (Oct 2025).",s:["s50"]},
+{id:"cfn",l:"CFN Consultants",t:"part",r:8,d:"Consultant lobbying firm; Studer (Sep 2025) and Keiver (Oct 2025) registered for Telesat.",s:["s50"]},
+{id:"mda",l:"MDA Space",t:"part",r:9,d:"Builds Lightspeed satellites; $474M for 69 extra satellites; co-strategic partner.",s:["s15","s14"]},
+{id:"psp",l:"PSP Investments",t:"ext",r:9,d:"Federal public-service pension investor; ~36.8% of Telesat (FY2021).",s:["s21"]},
+{id:"mhr",l:"MHR Fund Mgmt",t:"ext",r:8,d:"Mark Rachesky's fund; ~36.4% of Telesat (FY2021).",s:["s21"]},
+{id:"brook",l:"Brookfield",t:"ext",r:9,d:"Carney's employer 2020 – Jan 2025; covered by his Jul 2025 screen. No Brookfield–Telesat link found.",s:["s10","s12"]},
+{id:"dw",l:"Democracy Watch",t:"ext",r:9,d:"Won 2026 SCC 28 striking s.66; Commissioner decisions now fully reviewable. X: @DemocracyWatchr",s:["s61","s62"]}
+];
+const E=[
+["carney","goldberg","per","~20-year personal friendship; Goldberg at both 2025 swearing-ins",["s1","s3"]],
+["goldberg","telesat","cor","President & CEO since 2006",["s20"]],
+["leo","telesat","cor","Subsidiary",["s17"]],
+["dia","leo","con","~$2.3B ESCP-P, announced Aug 4, 2026; disclosure: $2.55B, sole-sourced",["s16","s17"]],
+["dnd","dia","cor","DIA procures on DND's behalf",["s16"]],
+["dnd","leo","con","Nov 3, 2025 sole-sourced $2.9M preliminary contract",["s13"]],
+["ised","telesat","con","$85M (2019) + $600M (2020) + $2.14B loan (2024)",["s4","s5","s8"]],
+["mda","telesat","con","Satellite builder; $474M; co-strategic partner (Dec 2025)",["s15","s14"]],
+["psp","telesat","cor","~36.8% owner (FY2021)",["s21"]],
+["mhr","telesat","cor","~36.4% owner (FY2021)",["s21"]],
+["carney","brook","cor","Vice-chair 2020; chair 2022 – Jan 2025",["s10"]],
+["carney","pmo","cor","Prime Minister",["s11"]],
+["hall","pmo","cor","Senior advisor",["s50"]],
+["morrison","pco","cor","Senior diplomatic advisor",["s50"]],
+["guzman","dia","cor","CEO",["s50"]],
+["mcguinty","dnd","cor","Minister",["s50"]],
+["goldberg","hall","lob","13 reports, Feb 2 – Jul 17, 2026",["s50"]],
+["goldberg","pmo","lob","30 reports in Carney era; 17 in Jan–Aug 2026",["s50"]],
+["goldberg","guzman","lob","5 reports, Mar 27 – Jul 27, 2026",["s50"]],
+["goldberg","mcguinty","lob","Sep 19, 2025; Jul 7, 2026",["s50"]],
+["goldberg","morrison","lob","May 27, 2026",["s50"]],
+["goldberg","ised","lob","117 reports Trudeau era → 39 Carney era",["s50"]],
+["adamson","telesat","rev","Commander 3 Cdn Space Div (to Jul 2024) → in-house lobbyist",["s50"]],
+["adamson","dnd","rev","Former RCAF Brigadier-General",["s50"]],
+["keiver","dnd","rev","Senior RCAF/DND 2019–23 → consultant lobbyist",["s50"]],
+["keiver","cfn","cor","Lobbyist at CFN Consultants",["s50"]],
+["cfn","telesat","lob","Consultant registrations from Sep/Oct 2025",["s51"]],
+["scott","telesat","rev","Telesat gov't & regulatory affairs",["s22"]],
+["scott","crtc","rev","CRTC Chair 2017–2023",["s22"]],
+["solomon","ciec","ovs","Has Goldberg/Telesat screen",["s1"]],
+["carney","ciec","ovs","Screen for Telesat requested Nov 2026 (~20 months in)",["s1"]],
+["vonf","ciec","cor","Commissioner",["s25"]],
+["jivani","ciec","ovs","Request to examine, ~Oct 30, 2026",["s2"]],
+["brassard","ethi","ovs","Chair; ruled Dec 7 motion in order",["s31"]],
+["church","ethi","ovs","Appeal overturned the Chair 4–5 (Dec 7)",["s31"]],
+["jivani","ethi","ovs","Nov 25 motion negatived 4–5",["s30"]],
+["ethi","telesat","ovs","Study of the contract blocked twice",["s30","s31"]],
+["dw","ciec","ovs","2026 SCC 28: Commissioner decisions now reviewable",["s61"]]
+];
+const ES={rev:{c:"#f85149",d:[],n:"Revolving door"},lob:{c:"#58a6ff",d:[],n:"Lobbying"},con:{c:"#d18616",d:[7,5],n:"Money / contract"},cor:{c:"#6e7681",d:[2,4],n:"Corporate / role"},per:{c:"#db61a2",d:[],n:"Personal tie"},ovs:{c:"#bc8cff",d:[6,4],n:"Oversight / vote"}};
+const RISKS=[
+["critical","Screen came ~20 months late","Carney's Jul 2025 screen covered Brookfield and Stripe, not Telesat. A Telesat/Goldberg screen was requested only in Nov 2026 — about 3 months after the ~$2.3B award. A cabinet colleague already had one. Neither the PM nor the Commissioner has explained the gap.",["s12","s1"]],
+["critical","The friendship likely meets the Act's 'friend' test","The Commissioner's past reports treat a 'close bond of friendship' and intertwined personal/professional ties as friendship. A 20-year friendship with attendance at both swearing-ins fits that pattern. UNVERIFIED until the Commissioner rules.",["s63","s66","s3"]],
+["high","Sole-sourced, no trade agreement applied","The disclosure record lists $2.55B to Telesat LEO, 'Non-Competitive … sole sourced', trade agreements 'None'. Sovereign Arctic capability can justify this, but no justification is public. Link to the Aug 4 $2.3B award is inferred.",["s17","s16"]],
+["high","PMO lobbied during the unscreened period","17 Telesat reports name PMO staff between Jan 1 and Aug 4, 2026 — 13 with the PM's senior global-affairs advisor — plus 5 with the Defence Investment Agency CEO. Timing only; no causation shown. No report names Carney himself.",["s50"]],
+["medium","PM promoted a friend's product abroad","The PM pitched Lightspeed to foreign governments. Normal for a national champion; the risk is doing so without a screen.",["s24"]],
+["medium","Defence revolving door before award","A former commander of 3 Canadian Space Division became a Telesat lobbyist; ex-DND officials registered as consultants in late 2025. Whether the 5-year designated-office ban applies is UNVERIFIED.",["s50"]],
+["medium","Public money exposed to Telesat's debt","GEO lenders' standstill runs to Jan 18, 2027 while Ottawa holds a $2.14B loan and a ~$2.3B contract.",["s18","s9"]],
+["structural","Oversight blocked twice in 12 days","ETHI's Liberal majority voted down a Telesat study (Nov 25) and overturned the Chair to stop a reworded one (Dec 7). Both 4–5; the Bloc voted with the Conservatives. Allowed by the rules — the rules let a majority close every door.",["s30","s31","s34"]]
+];
+const TL=[
+["2006","Goldberg becomes Telesat CEO","#6e7681",["s20"]],
+["Sep 2017","Ian Scott (ex-Telesat) becomes CRTC Chair","#f85149",["s22"]],
+["May 2019","$85M Strategic Innovation Fund contribution","#3fb950",["s4"]],
+["Nov 2020","$600M capacity agreement completed","#3fb950",["s5"]],
+["Sep 13, 2024","$2.14B federal Lightspeed loan closes","#3fb950",["s8","s9"]],
+["Jan 16, 2025","Carney leaves Brookfield","#d18616",["s10"]],
+["Mar 14, 2025","Carney sworn in as PM; Goldberg attends","#d18616",["s11","s1"]],
+["Jul 11, 2025","Carney screen published — Brookfield/Stripe only","#f85149",["s12"]],
+["Nov 3, 2025","Sole-sourced $2.9M ESCP-P preliminary contract","#3fb950",["s13"]],
+["Dec 9, 2025","Telesat + MDA named strategic partners","#3fb950",["s14"]],
+["Jan–Jul 2026","88 lobbying reports; 17 name PMO, 5 the DIA CEO","#58a6ff",["s50"]],
+["Apr 13, 2026","Liberals reach majority after floor crossings + by-elections","#d18616",["s45"]],
+["Apr 27, 2026","GB9 gives Liberals majorities on committees","#d18616",["s46"]],
+["Jul 30, 2026","SCC strikes s.66 — Commissioner decisions reviewable","#d18616",["s61"]],
+["Aug 4, 2026","~$2.3B ESCP-P contract announced","#3fb950",["s16","s15"]],
+["Oct 28, 2026","Commissioner at ETHI: Act doesn't require listing friends","#f85149",["s29"]],
+["~Oct 30, 2026","Jivani asks Commissioner to examine","#f85149",["s2"]],
+["Nov 2026","PM requests Telesat/Goldberg screen (Nov 4 vs Nov 13 — date UNVERIFIED)","#f85149",["s1"]],
+["Nov 17, 2026","Telesat GEO debt standstill to Jan 18, 2027","#d18616",["s18"]],
+["Nov 25, 2026","ETHI: Telesat study negatived 4–5","#f85149",["s30"]],
+["Dec 7, 2026","ETHI: Chair overruled 4–5; reworded motion dies","#f85149",["s31"]]
+];
+const VOTES=[["Fares Al Soud","LPC","n","n"],["Kristina Tesser Derksen","LPC","n","n"],["Bardish Chagger","LPC","n",""],["Bardeesy (acting)","LPC","n",""],["Lapointe (acting)","LPC","n",""],["Leslie Church","LPC","","n"],["Emma Harrison","LPC","","n"],["Lisa Hepfner","LPC","","n"],["Jamil Jivani","CPC","y",""],["Gabriel Hardy","CPC","y",""],["Aaron Gunn","CPC","y","y"],["Michael Cooper","CPC","","y"],["Kronis","CPC","","y"],["Luc Thériault","BQ","y","y"]];
+const ROUTES=[
+["CoI Act s.44 request","Any one MP or Senator","No — Commissioner may refuse only if frivolous, vexatious or bad faith; report to PM is mandatory and public.","Jivani filed ~Oct 30. A second, cross-party request can add the lobbying record.",["s60","s2"]],
+["CoI Act s.45 own initiative","Commissioner (anyone can send information)","No","A citizen group sends the dossier and asks for published reasons.",["s60"]],
+["Federal Court judicial review","Party with public-interest standing","No","Since 2026 SCC 28 struck s.66, decisions are reviewable on ordinary grounds. Partner: Democracy Watch (@DemocracyWatchr).",["s61","s62"]],
+["Senate committee study","Senators","No — government does not control the Senate","No Senate activity found.",[]],
+["Access to Information","Anyone ($5)","No (PMO itself is not covered; PCO, DND, PSPC, ISED are)","5 draft requests in the dossier.",[]],
+["Order Paper questions","Any MP","No — written answer due in 45 days","5 draft questions in the dossier.",["s34"]],
+["SO 106(4) meeting","4 members from 2+ parties (CPC+BQ qualify)","Forces a meeting, not an outcome","Not used on Telesat so far.",["s34"]]
+];
+const tabs=[["risks","Risks"],["timeline","Timeline"],["votes","Committee votes"],["routes","Routes around the committee"],["sources","Sources"]];
+const TB=document.getElementById("tabs");
+TB.innerHTML=tabs.map(([k,n],i)=>`<button class="tab${i?"":" on"}" role="tab" data-k="${k}">${n}</button>`).join("");
+TB.addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;for(const x of TB.children)x.classList.toggle("on",x===b);for(const [k] of tabs)document.getElementById("p-"+k).classList.toggle("on",k===b.dataset.k)});
+document.getElementById("p-risks").innerHTML="<h2>Risk flags</h2>"+RISKS.map(([s,t,d,src])=>`<div class="card"><div class="t"><span class="sev ${s}">${s.toUpperCase()}</span>${esc(t)}</div><p>${esc(d)}</p><div class="src">${cite(src)}</div></div>`).join("");
+document.getElementById("p-timeline").innerHTML="<h2>Timeline</h2><ul class='tl'>"+TL.map(([d,t,c,src])=>`<li style="--c:${c}"><div class="d">${esc(d)}</div><p>${esc(t)}</p><div class="src">${cite(src)}</div></li>`).join("")+"</ul>";
+const cell=v=>v==="y"?'<td class="y">For / sustain</td>':v==="n"?'<td class="n">Against / overturn</td>':"<td></td>";
+document.getElementById("p-votes").innerHTML=`<h2>ETHI committee votes</h2>
+<div class="card"><p><b>Nov 25 (mtg 61):</b> Jivani's motion to study the ~$2.3B contract, call Goldberg and order documents — <b>negatived 4–5</b>.<br><b>Dec 7 (mtg 64):</b> Chair ruled Cooper's reworded motion in order; Church appealed; "Shall the decision of the Chair be sustained?" — <b>negatived 4–5</b>. The motion never reached a vote.</p><div class="src">${cite(["s30","s31"])}</div></div>
+<table class="stack"><thead><tr><th>MP</th><th>Party</th><th>Nov 25 study</th><th>Dec 7 sustain Chair</th></tr></thead><tbody>${VOTES.map(([m,p,a,b])=>`<tr><td>${esc(m)}</td><td>${p}</td>${cell(a)}${cell(b)}</tr>`).join("")}</tbody></table>
+<div class="card"><div class="t">How the 5–4 majority was built</div><p>Five MPs crossed to the Liberals (Nov 2025 – Apr 2026); by-elections on Apr 13, 2026 delivered a majority; Government Business No. 9 (Apr 27) gave the governing party a majority on every committee. The Chair votes only on ties, so the Liberals hold 5 votes to the opposition's 4.</p><div class="src">${cite(["s45","s46","s32"])}</div></div>
+<div class="card"><div class="t">Was the appeal allowed?</div><p>Yes. Standing Order 117 lets any member appeal a Chair's ruling; the question is put without debate and a majority "no" overturns it. The same-question rule gave the majority grounds to treat the Dec 7 motion as a repeat. The rules were followed; the rules let a majority close every door.</p><div class="src">${cite(["s34","s35"])}</div></div>`;
+document.getElementById("p-routes").innerHTML=`<h2>Routes the committee majority cannot block</h2>
+<p style="margin-bottom:10px">One MP or one Senator with a documented request forces a public outcome. Since July 2026, a weak or refused decision can go to Federal Court on full grounds.</p>
+${ROUTES.map(([n,w,b,s,src])=>`<div class="card"><div class="t">${esc(n)}</div><p><b>Who:</b> ${esc(w)}<br><b>Can the committee stop it?</b> ${esc(b)}<br><b>Status:</b> ${esc(s)}</p>${src.length?`<div class="src">${cite(src)}</div>`:""}</div>`).join("")}
+<h3>Constructive alternative</h3><div class="card"><ul>
+<li><b>Minority right to compel one study per session</b> — modelled on Germany's Basic Law Art. 44 (one quarter of members can force an inquiry).</li>
+<li><b>Citizen-triggered ethics examinations</b> — e.g. 5,000 verified electors oblige the Commissioner to decide and publish reasons.</li>
+<li><b>Final Chair rulings on admissibility</b> at ETHI, PACP and OGGO, or two-thirds to overturn.</li>
+<li><b>Published "friends" screen</b> within 60 days of taking office.</li>
+<li><b>Publish sole-source justifications</b> for contracts over $100M at award.</li></ul><div class="src">${cite(["s68"])}</div></div>`;
+const groups={};for(const k in S)(groups[S[k][2]]=groups[S[k][2]]||[]).push(k);
+document.getElementById("p-sources").innerHTML="<h2>Sources</h2>"+["Official","Registry","News","Corporate","Advocacy","Partisan"].filter(g=>groups[g]).map(g=>`<h3>${g}</h3><ul>${groups[g].map(k=>`<li><a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a></li>`).join("")}</ul>`).join("")+`<h3>Research gaps</h3><ul class="gap">
+<li>Screen request date: Nov 4 vs Nov 13, 2026.</li><li>Whether disclosure CW2462679 ($2.55B) is the Aug 4 award ($2.3B before tax).</li>
+<li>Who approved the sole source; any National Interest Exemption or Treasury Board record.</li><li>When the PM first disclosed the friendship to the Commissioner.</li>
+<li>Whether a s.44/s.45 examination is open.</li><li>GB9 vote tally; fate of Brassard's ETHI/PACP/OGGO exemption amendment.</li>
+<li>Lobbying reports after Oct 30, 2026.</li><li>Whether the Lobbying Act 5-year ban applies to Adamson or Keiver.</li><li>No Senate activity found.</li></ul>`;
+const sel=document.getElementById("sel");
+const showSel=n=>{const ed=E.filter(e=>e[0]===n.id||e[1]===n.id);sel.classList.add("on");sel.innerHTML=`<div class="t" style="color:${COL[n.t]}">${esc(n.l)} <span style="color:var(--dim);font-weight:400;font-size:11px">${TYPE[n.t]}</span></div><p>${esc(n.d)}</p>${n.w?'<p style="color:var(--red)">◌ Documented conflict risk</p>':""}<h3>Connections</h3><ul>${ed.map(e=>{const o=byId[e[0]===n.id?e[1]:e[0]];return `<li><b>${esc(o.l)}</b> — ${esc(e[3])} <span style="color:${ES[e[2]].c}">(${ES[e[2]].n})</span></li>`}).join("")}</ul><div class="src">${cite(n.s)}</div>`;sel.parentElement.scrollTop=0};
+const cv=document.getElementById("cv"),gp=document.getElementById("gp"),tip=document.getElementById("tip"),ctx=cv.getContext("2d");
+const byId={};N.forEach((n,i)=>{byId[n.id]=n;const a=i/N.length*Math.PI*2;n.x=Math.cos(a)*200;n.y=Math.sin(a)*200;n.vx=0;n.vy=0});
+let W=0,H=0,filter="all",hover=null,drag=null,alpha=1,selN=null;
+const FL=[["all","All"],["rev","Revolving door"],["lob","Lobbying"],["con","Contracts"],["cor","Corporate"],["per","Personal"],["ovs","Oversight"]];
+const FD=document.getElementById("filters");FD.innerHTML=FL.map(([k,n])=>`<button data-f="${k}" class="${k==="all"?"on":""}">${n}</button>`).join("");
+FD.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;for(const x of FD.children)x.classList.toggle("on",x===b);draw()});
+const resize=()=>{const r=gp.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);alpha=Math.max(alpha,.3);draw()};
+const ro=new ResizeObserver(resize);ro.observe(gp);
+let FS=1,FX=0,FY=0;
+const fit=()=>{if(drag)return;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const n of N){a=Math.min(a,n.x);b=Math.max(b,n.x);c=Math.min(c,n.y);d=Math.max(d,n.y)}
+ const lg=document.getElementById("lgd"),lh=lg.open?lg.offsetHeight+10:44,top=FD.offsetHeight+30,pw=60,ah=H-top-lh-24,aw=W-2*pw;
+ FS=Math.min(1.2,aw/Math.max(b-a,1),ah/Math.max(d-c,1));FX=pw+(aw-(b-a)*FS)/2-a*FS;FY=top+(ah-(d-c)*FS)/2-c*FS};
+const scale=()=>Math.min(1,Math.max(.6,Math.min(W,H)/620));
+const step=()=>{
+ for(const a of N){for(const b of N){if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01,f=4800/d2;a.vx+=dx*f*.01*alpha;a.vy+=dy*f*.01*alpha}}
+ for(const e of E){const a=byId[e[0]],b=byId[e[1]],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-140)*.012*alpha;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f}
+ for(const n of N){n.vx-=n.x*.004*alpha;n.vy-=n.y*.004*alpha;if(n===drag){n.vx=n.vy=0;continue}n.vx*=.82;n.vy*=.82;n.x+=n.vx;n.y+=n.vy}
+ alpha*=.992};
+const tx=n=>FX+n.x*FS,ty=n=>FY+n.y*FS;
+const vis=e=>filter==="all"||e[2]===filter;
+const draw=()=>{fit();ctx.clearRect(0,0,W,H);const act=new Set();
+ for(const e of E){if(!vis(e))continue;act.add(e[0]);act.add(e[1]);const a=byId[e[0]],b=byId[e[1]],st=ES[e[2]];const hl=hover&&(hover.id===e[0]||hover.id===e[1]);
+  ctx.beginPath();ctx.setLineDash(st.d);ctx.strokeStyle=st.c;ctx.globalAlpha=hover&&!hl?.15:.75;ctx.lineWidth=hl?2.4:1.4;ctx.moveTo(tx(a),ty(a));ctx.lineTo(tx(b),ty(b));ctx.stroke()}
+ ctx.setLineDash([]);ctx.globalAlpha=1;
+ for(const n of N){const on=filter==="all"||act.has(n.id);const x=tx(n),y=ty(n),r=n.r*scale()+2;ctx.globalAlpha=on?1:.18;
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=COL[n.t];ctx.fill();
+  if(n===selN||n===hover){ctx.lineWidth=2;ctx.strokeStyle="#f0f6fc";ctx.stroke()}
+  if(n.w){ctx.beginPath();ctx.setLineDash([3,3]);ctx.arc(x,y,r+5,0,7);ctx.strokeStyle="#f85149";ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([])}
+  ctx.font=`${n.r>11?600:400} ${W<520?10:11}px -apple-system,Segoe UI,Arial,sans-serif`;ctx.textAlign="center";ctx.fillStyle="#0d1117";
+  const ly=y+r+(n.w?16:12);ctx.lineWidth=3;ctx.strokeStyle="#0d1117";ctx.strokeText(n.l,x,ly);ctx.fillStyle=on?"#c9d1d9":"#6e7681";ctx.fillText(n.l,x,ly)}
+ ctx.globalAlpha=1};
+const tick=()=>{if(alpha>.02||drag){step();draw()}requestAnimationFrame(tick)};
+const pick=(mx,my)=>{let best=null,bd=1e9;for(const n of N){const dx=tx(n)-mx,dy=ty(n)-my,d=dx*dx+dy*dy,r=n.r*scale()+8;if(d<r*r&&d<bd){bd=d;best=n}}return best};
+const pos=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return[p.clientX-r.left,p.clientY-r.top]};
+cv.addEventListener("pointerdown",e=>{const [x,y]=pos(e);const n=pick(x,y);if(n){drag=n;selN=n;showSel(n);alpha=Math.max(alpha,.3);cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener("pointermove",e=>{const [x,y]=pos(e);if(drag){drag.x=(x-FX)/FS;drag.y=(y-FY)/FS;draw();return}
+ const n=pick(x,y);if(n!==hover){hover=n;draw()}
+ if(n){tip.style.display="block";tip.innerHTML=`<b>${esc(n.l)}</b><div style="color:var(--dim);font-size:11px">${TYPE[n.t]}</div><div>${esc(n.d)}</div>${n.w?'<div class="w">◌ Documented conflict risk</div>':""}`;
+  const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.min(x+14,W-tw-6)+"px";tip.style.top=Math.min(y+14,H-th-6)+"px";cv.style.cursor="pointer"}
+ else{tip.style.display="none";cv.style.cursor="grab"}});
+const up=()=>{drag=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("pointerleave",()=>{tip.style.display="none";if(!drag){hover=null;draw()}});
+for(let i=0;i<300;i++)step();alpha=.25;
+const lgd=document.getElementById("lgd");if(window.innerWidth<600)lgd.open=false;lgd.addEventListener("toggle",draw);
+resize();tick();
+}
+</script>
+</body>
+</html>
